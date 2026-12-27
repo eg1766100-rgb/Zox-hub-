@@ -1,103 +1,111 @@
-
--- ZOX HUB MOBILE
--- Coloque em StarterPlayerScripts
--- LocalScript | Roblox Studio
+-- ZOX HUB MOBILE V2.0
+-- Interface visual
 
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
-local camera = workspace.CurrentCamera
-
 local gui = Instance.new("ScreenGui")
 gui.Name = "ZOX_HUB"
 gui.ResetOnSpawn = false
-gui.Parent = player.PlayerGui
+gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(230, 230)
-panel.Position = UDim2.new(0.5, -115, 0.4, 0)
-panel.BackgroundColor3 = Color3.fromRGB(18, 18, 25)
+panel.Size = UDim2.fromOffset(260, 240)
+panel.Position = UDim2.new(0.5, -130, 0.5, -120)
+panel.BackgroundColor3 = Color3.fromRGB(10, 15, 30)
 panel.Active = true
-panel.Draggable = true
 panel.Parent = gui
 
+Instance.new("UICorner", panel).CornerRadius =
+    UDim.new(0, 14)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 140, 255)
+stroke.Thickness = 2
+stroke.Parent = panel
+
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 45)
-title.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
-title.Text = "ZOX HUB 🔥"
-title.TextColor3 = Color3.new(1,1,1)
-title.TextSize = 22
+title.Size = UDim2.new(1, -80, 0, 45)
+title.BackgroundTransparency = 1
+title.Position = UDim2.fromOffset(10, 0)
+title.Text = "⚡ ZOX HUB"
+title.TextColor3 = Color3.fromRGB(0, 170, 255)
+title.TextSize = 23
+title.Font = Enum.Font.GothamBold
 title.Parent = panel
 
-local function createButton(name, y)
+local function makeButton(name, y)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -20, 0, 42)
-    b.Position = UDim2.fromOffset(10, y)
-    b.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    b.Size = UDim2.new(0.85, 0, 0, 38)
+    b.Position = UDim2.new(0.075, 0, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(15, 75, 150)
     b.TextColor3 = Color3.new(1,1,1)
-    b.TextSize = 16
     b.Text = name
+    b.TextSize = 15
+    b.Font = Enum.Font.GothamBold
     b.Parent = panel
+
+    Instance.new("UICorner", b).CornerRadius =
+        UDim.new(0, 8)
+
     return b
 end
 
-local espButton = createButton("ESP: OFF", 55)
-local aimButton = createButton("AIM TRAINING: OFF", 105)
-local closeButton = createButton("FECHAR", 155)
+local training = makeButton("AIM TRAINING: OFF", 60)
+local settings = makeButton("CONFIGURAÇÕES", 108)
+local close = makeButton("FECHAR HUB", 156)
 
-local espEnabled = false
-local aimEnabled = false
-local highlights = {}
+local active = false
 
-espButton.Activated:Connect(function()
-    espEnabled = not espEnabled
-    espButton.Text = espEnabled and "ESP: ON" or "ESP: OFF"
+training.Activated:Connect(function()
+    active = not active
+    training.Text = active and
+        "AIM TRAINING: ON" or
+        "AIM TRAINING: OFF"
 end)
 
-aimButton.Activated:Connect(function()
-    aimEnabled = not aimEnabled
-    aimButton.Text = aimEnabled
-        and "AIM TRAINING: ON"
-        or "AIM TRAINING: OFF"
+settings.Activated:Connect(function()
+    settings.Text = "ZOX HUB V2.0"
 end)
 
-closeButton.Activated:Connect(function()
-    panel.Visible = false
+close.Activated:Connect(function()
+    gui:Destroy()
 end)
 
-local openButton = Instance.new("TextButton")
-openButton.Size = UDim2.fromOffset(65, 50)
-openButton.Position = UDim2.new(0, 10, 0.7, 0)
-openButton.Text = "ZOX"
-openButton.TextSize = 18
-openButton.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
-openButton.TextColor3 = Color3.new(1,1,1)
-openButton.Parent = gui
+-- Arrastar no celular
+local dragging = false
+local dragStart, startPos
 
-openButton.Activated:Connect(function()
-    panel.Visible = not panel.Visible
-end)
-
-RunService.RenderStepped:Connect(function()
-    for _, target in ipairs(workspace:GetChildren()) do
-        if target:IsA("Model")
-        and target:GetAttribute("TrainingTarget") == true then
-
-            if espEnabled then
-                if not highlights[target] then
-                    local h = Instance.new("Highlight")
-                    h.Adornee = target
-                    h.FillColor = Color3.fromRGB(0, 170, 255)
-                    h.Parent = target
-                    highlights[target] = h
-                end
-                highlights[target].Enabled = true
-            elseif highlights[target] then
-                highlights[target].Enabled = false
-            end
-        end
+panel.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = panel.Position
     end
 end)
 
-print("ZOX HUB carregado com sucesso!")
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement
+    ) then
+        local delta = input.Position - dragStart
+        panel.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+print("ZOX HUB V2.0 carregado!")
